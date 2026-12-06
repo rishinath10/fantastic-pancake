@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { CheckCircle2, Clock, CreditCard } from "lucide-react";
 import { callPlatform, rm, supabase } from "../lib/supabase";
@@ -7,7 +7,9 @@ import { callPlatform, rm, supabase } from "../lib/supabase";
 interface PaymentInfo {
   id: string; amount: number; status: string; provider: string; booking_ref: string; booking_status: string;
   guest_name: string | null; check_in: string; check_out: string; nights: number; guests: number;
-  hold_expires_at: string | null; listing_name: string; area: string; host_amount: number; platform_amount: number;
+  hold_expires_at: string | null; listing_name: string; area: string; host_amount?: number; platform_amount?: number;
+  listing_id: string; check_in_time: string; check_out_time: string;
+  address: string | null; host_name: string | null; host_phone: string | null;
 }
 
 export default function Pay() {
@@ -47,7 +49,6 @@ export default function Pay() {
             <p>{format(parseISO(p.check_in), "EEE d MMM")} → {format(parseISO(p.check_out), "EEE d MMM yyyy")}</p>
             <p className="text-stone-500">{p.nights} night{p.nights > 1 ? "s" : ""} · {p.guests} guests{p.guest_name ? ` · ${p.guest_name}` : ""}</p>
             <p className="mt-3 text-2xl font-bold text-ink">{rm(p.amount)}</p>
-            <p className="mt-1 text-xs text-stone-500">Split at payment: {rm(p.host_amount)} to host · {rm(p.platform_amount)} platform fee</p>
           </div>
 
           {state === "done" || p.status === "paid" ? (
@@ -55,9 +56,19 @@ export default function Pay() {
               <CheckCircle2 className="mt-0.5 shrink-0" />
               <div>
                 <p className="font-semibold">{p.booking_status === "confirmed" ? "Payment received. You're booked!" : "Payment received"}</p>
-                <p className="text-sm">{p.booking_status === "confirmed" ? "Your confirmation and check-in details are in WhatsApp." : "The hold had expired and the dates were taken. Our team will refund you; check WhatsApp."}</p>
+                <p className="text-sm">{p.booking_status === "confirmed" ? "Keep your booking reference to look it up anytime under My bookings." : "The hold had expired and the dates were taken. Our team will refund you; check WhatsApp."}</p>
               </div>
             </div>
+          ) : null}
+          {(state === "done" || p.status === "paid") && p.booking_status === "confirmed" && (
+            <div className="space-y-2 rounded-xl border border-stone-200 p-4 text-sm text-ink">
+              {p.address && <p><b>Address:</b> {p.address}</p>}
+              <p><b>Check-in</b> from {p.check_in_time}, <b>check-out</b> by {p.check_out_time}</p>
+              {p.host_phone && <p><b>Host:</b> {p.host_name} · <a className="font-semibold text-brand-700 underline" href={`https://wa.me/${p.host_phone}`} target="_blank" rel="noreferrer">WhatsApp +{p.host_phone}</a></p>}
+            </div>
+          )}
+          {state === "done" || p.status === "paid" ? (
+            <Link to="/" className="btn-ghost w-full">Back to homestays</Link>
           ) : (
             <>
               {expired && <p className="flex items-center gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800"><Clock size={16} />The 15-minute hold has expired. You can still pay if the dates are free.</p>}

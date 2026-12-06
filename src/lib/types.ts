@@ -38,6 +38,8 @@ export interface Listing {
   licence_verified: boolean;
   status: ListingStatus;
   ical_urls: string[];
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface Photo { id: string; listing_id: string; url: string; caption: string | null; sort: number }

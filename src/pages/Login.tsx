@@ -1,18 +1,19 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 
 export default function Login() {
   const { session } = useAuth();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<"in" | "up">(params.get("mode") === "signup" ? "up" : "in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (session) return <Navigate to="/" replace />;
+  if (session) return <Navigate to="/dashboard" replace />;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,6 +41,7 @@ export default function Login() {
         <button type="button" className="w-full text-sm font-semibold text-brand-700" onClick={() => setMode(mode === "in" ? "up" : "in")}>
           {mode === "in" ? "New host? Create an account" : "Already registered? Sign in"}
         </button>
+        <Link to="/" className="block text-center text-xs text-stone-500 hover:text-ink">← Back to the website</Link>
       </form>
     </div>
   );

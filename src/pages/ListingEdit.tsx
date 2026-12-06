@@ -19,6 +19,7 @@ export default function ListingEdit() {
   const isAdmin = role === "admin";
   const [l, setL] = useState<Partial<Listing>>(empty);
   const [features, setFeatures] = useState("");
+  const [coords, setCoords] = useState("");
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [blocked, setBlocked] = useState<Blocked[]>([]);
   const [hosts, setHosts] = useState<Host[]>([]);
@@ -39,7 +40,12 @@ export default function ListingEdit() {
     if (isAdmin) supabase.from("hosts").select("*").order("business_name").then(({ data }) => setHosts((data as Host[]) ?? []));
     if (isNew) { setL({ ...empty, host_id: host?.id }); return; }
     supabase.from("listings").select("*").eq("id", id).single().then(({ data }) => {
-      if (data) { setL(data as Listing); setFeatures((data as Listing).features.join(", ")); }
+      if (data) {
+        const row = data as Listing;
+        setL(row);
+        setFeatures(row.features.join(", "));
+        if (row.latitude != null && row.longitude != null) setCoords(`${row.latitude}, ${row.longitude}`);
+      }
     });
     loadChildren(id!);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,7 +70,7 @@ export default function ListingEdit() {
     setBusy(false);
     if (res.error) return setMsg(res.error.message);
     setMsg("Saved.");
-    if (isNew) nav(`/listings/${res.data.id}`, { replace: true });
+    if (isNew) nav(`/dashboard/listings/${res.data.id}`, { replace: true });
   }
 
   async function upload(files: FileList | null) {
@@ -134,6 +140,17 @@ export default function ListingEdit() {
         <div><label className="label">Check-out by</label><input className="input" value={l.check_out_time ?? ""} onChange={set("check_out_time")} /></div>
         <div className="sm:col-span-2"><label className="label">Features (comma separated)</label><input className="input" placeholder="pool, bbq, wifi, parking, near beach" value={features} onChange={(e) => setFeatures(e.target.value)} /></div>
         <div className="sm:col-span-2"><label className="label">House rules</label><textarea className="input" rows={2} value={l.house_rules ?? ""} onChange={set("house_rules")} /></div>
+        <div className="sm:col-span-2">
+          <label className="label">Map location (for the website map)</label>
+          <input className="input" placeholder="Paste coordinates from Google Maps, e.g. 2.2730, 102.2950"
+            value={coords}
+            onChange={(e) => {
+              setCoords(e.target.value);
+              const m = e.target.value.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+              setL({ ...l, latitude: m ? Number(m[1]) : null, longitude: m ? Number(m[2]) : null });
+            }} />
+          <p className="mt-1 text-xs text-stone-500">In Google Maps, long-press (or right-click) the homestay and tap the numbers to copy them.</p>
+        </div>
         <div><label className="label">Council (PBT) licence no.</label><input className="input" value={l.licence_no ?? ""} onChange={set("licence_no")} /></div>
         <div className="flex items-end">
           <label className="flex items-center gap-2 text-sm">

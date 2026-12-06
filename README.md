@@ -8,7 +8,8 @@ A marketplace where guests book homestays from many hosts **inside one WhatsApp 
 |---|---|---|
 | Database | `supabase/migrations` | Hosts, listings, photos, blocked dates, guests, chats, bookings, payments. Prices, availability, 15-minute holds and payment confirmation run in Postgres. A database constraint makes double bookings impossible. |
 | Booking agent + webhooks | `supabase/functions/platform` | One Edge Function with routes: `whatsapp-webhook`, `simulator-chat`, `mock-pay`, `payment-webhook`, `staff-reply`. The AI (Gemini by default, Claude optional) only quotes prices and dates the database returns. |
-| Web app | `src/` | Host dashboard (listings, photos, blocked dates, bookings), admin (hosts, live chats with take-over, chat simulator) and the checkout page. React + Vite + Tailwind. |
+| Public website | `src/pages/public` | Airbnb-style site: search with map, listing pages with photo gallery, availability calendar and live price, booking on the site (holds dates, then checkout) or on WhatsApp, Become a host, My bookings. |
+| Web app | `src/` | Host dashboard (at `/dashboard`) (listings, photos, blocked dates, bookings), admin (hosts, live chats with take-over, chat simulator) and the checkout page. React + Vite + Tailwind. |
 | Demo data | `supabase/seed.sql` | One demo host with 3 listings (Melaka and Port Dickson). |
 
 ## Live setup
@@ -67,6 +68,12 @@ npm run build          # type-check + production build
 ```
 
 Edge Function code is Deno; check it with `deno check supabase/functions/platform/index.ts`. Deploy with the Supabase CLI: `supabase functions deploy platform --no-verify-jwt` (admin routes verify the caller's JWT themselves).
+
+## Public website settings
+
+- `VITE_WHATSAPP_NUMBER` in `.env.example` (digits with country code): shows the "Book on WhatsApp" buttons. Leave empty to hide them.
+- Brand name and tagline: `src/lib/brand.ts` (name still to be decided).
+- Map pins use each listing's coordinates (Dashboard → Listings → Map location).
 
 ## Not built yet
 

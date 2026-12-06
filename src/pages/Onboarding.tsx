@@ -9,7 +9,7 @@ export default function Onboarding() {
   const [form, setForm] = useState({ business_name: "", contact_name: "", phone: "", ssm_no: "" });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (host) return <Navigate to="/listings" replace />;
+  if (host) return <Navigate to="/dashboard/listings" replace />;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -19,7 +19,7 @@ export default function Onboarding() {
     setBusy(false);
     if (error) return setErr(error.message);
     await refresh();
-    nav("/listings");
+    nav("/dashboard/listings");
   }
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });

@@ -21,13 +21,13 @@ export default function Listings() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-ink">Listings</h1>
-        {canAdd && <Link to="/listings/new" className="btn-primary"><Plus size={16} />Add homestay</Link>}
+        {canAdd && <Link to="/dashboard/listings/new" className="btn-primary"><Plus size={16} />Add homestay</Link>}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((l) => {
           const cover = [...(l.listing_photos ?? [])].sort((a, b) => a.sort - b.sort)[0]?.url;
           return (
-            <Link key={l.id} to={`/listings/${l.id}`} className="card overflow-hidden p-0 transition hover:shadow-md">
+            <Link key={l.id} to={`/dashboard/listings/${l.id}`} className="card overflow-hidden p-0 transition hover:shadow-md">
               <div className="h-40 bg-stone-200 bg-cover bg-center" style={cover ? { backgroundImage: `url(${cover})` } : undefined} />
               <div className="space-y-1 p-4">
                 <div className="flex items-center justify-between gap-2">
