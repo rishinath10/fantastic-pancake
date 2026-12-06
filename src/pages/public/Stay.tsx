@@ -74,20 +74,30 @@ export default function Stay() {
         {l.licence_verified && <span className="flex items-center gap-1 font-semibold text-brand-700"><ShieldCheck size={15} />Licence verified</span>}
       </div>
 
-      {/* Gallery */}
-      <div className="relative mt-5 grid h-[260px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-3xl md:h-[420px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <button key={i} onClick={() => setGallery(true)}
-            className={`bg-stone-200 bg-cover bg-center hover:brightness-95 ${i === 0 ? "col-span-4 row-span-2 md:col-span-2" : "hidden md:block"}`}
-            style={photos[i] ? { backgroundImage: `url(${photos[i].url})` } : undefined}
-            aria-label={photos[i]?.caption ?? "Photo"} />
-        ))}
-        {photos.length > 0 && (
-          <button onClick={() => setGallery(true)} className="absolute bottom-4 right-4 flex items-center gap-2 rounded-lg border border-ink bg-white px-3 py-1.5 text-sm font-semibold text-ink">
-            <Images size={16} />Show all {photos.length} photos
-          </button>
-        )}
-      </div>
+      {/* Gallery: adapts to how many photos the host uploaded */}
+      {(() => {
+        const n = Math.min(photos.length, 5);
+        const side = n >= 5 ? photos.slice(1, 5) : n >= 3 ? photos.slice(1, 3) : [];
+        return (
+          <div className={`relative mt-5 grid h-[260px] gap-2 overflow-hidden rounded-3xl md:h-[420px] ${side.length ? "md:grid-cols-2" : ""}`}>
+            <button onClick={() => setGallery(true)} className="bg-stone-200 bg-cover bg-center hover:brightness-95"
+              style={photos[0] ? { backgroundImage: `url(${photos[0].url})` } : undefined} aria-label={photos[0]?.caption ?? "Photo"} />
+            {side.length > 0 && (
+              <div className={`hidden gap-2 md:grid ${side.length === 4 ? "grid-cols-2 grid-rows-2" : "grid-rows-2"}`}>
+                {side.map((p, i) => (
+                  <button key={i} onClick={() => setGallery(true)} className="bg-stone-200 bg-cover bg-center hover:brightness-95"
+                    style={{ backgroundImage: `url(${p.url})` }} aria-label={p.caption ?? "Photo"} />
+                ))}
+              </div>
+            )}
+            {photos.length > 1 && (
+              <button onClick={() => setGallery(true)} className="absolute bottom-4 right-4 flex items-center gap-2 rounded-lg border border-ink bg-white px-3 py-1.5 text-sm font-semibold text-ink">
+                <Images size={16} />Show all {photos.length} photos
+              </button>
+            )}
+          </div>
+        );
+      })()}
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-8">
