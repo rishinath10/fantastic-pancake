@@ -7,7 +7,7 @@ A marketplace where guests book homestays from many hosts **inside one WhatsApp 
 | Part | Where | What it does |
 |---|---|---|
 | Database | `supabase/migrations` | Hosts, listings, photos, blocked dates, guests, chats, bookings, payments. Prices, availability, 15-minute holds and payment confirmation run in Postgres. A database constraint makes double bookings impossible. |
-| Booking agent + webhooks | `supabase/functions/platform` | One Edge Function with routes: `whatsapp-webhook`, `simulator-chat`, `mock-pay`, `payment-webhook`, `staff-reply`. The AI (Claude) only quotes prices and dates the database returns. |
+| Booking agent + webhooks | `supabase/functions/platform` | One Edge Function with routes: `whatsapp-webhook`, `simulator-chat`, `mock-pay`, `payment-webhook`, `staff-reply`. The AI (Gemini by default, Claude optional) only quotes prices and dates the database returns. |
 | Web app | `src/` | Host dashboard (listings, photos, blocked dates, bookings), admin (hosts, live chats with take-over, chat simulator) and the checkout page. React + Vite + Tailwind. |
 | Demo data | `supabase/seed.sql` | One demo host with 3 listings (Melaka and Port Dickson). |
 
@@ -25,9 +25,10 @@ A marketplace where guests book homestays from many hosts **inside one WhatsApp 
 
    | Secret | Needed for | Value |
    |---|---|---|
-   | `ANTHROPIC_API_KEY` | the AI assistant | from console.anthropic.com |
+   | `GEMINI_API_KEY` | the AI assistant | from aistudio.google.com → Get API key |
    | `APP_URL` | payment links | `https://rishinath10.github.io/fantastic-pancake` |
-   | `AI_MODEL` | optional | defaults to `claude-haiku-5-5` |
+   | `AI_PROVIDER` | optional | `gemini` (default) or `anthropic` (then set `ANTHROPIC_API_KEY`) |
+   | `AI_MODEL` | optional | defaults to `gemini-3.6-flash` (or `claude-haiku-5-5` for Anthropic) |
    | `HOLD_MINUTES` | optional | defaults to `15` |
    | `SUPPORT_PHONE` | optional | shown to guests on refunds, digits only |
    | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | live WhatsApp | from Meta (see below) |

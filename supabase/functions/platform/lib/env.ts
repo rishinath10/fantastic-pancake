@@ -4,8 +4,11 @@ export const env = {
   serviceRoleKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   anonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
 
+  // AI provider: "gemini" (default) or "anthropic"
+  aiProvider: (Deno.env.get("AI_PROVIDER") ?? "gemini").toLowerCase(),
+  geminiKey: Deno.env.get("GEMINI_API_KEY") ?? "",
   anthropicKey: Deno.env.get("ANTHROPIC_API_KEY") ?? "",
-  aiModel: Deno.env.get("AI_MODEL") ?? "claude-haiku-5-5",
+  aiModel: Deno.env.get("AI_MODEL") ?? "",
 
   waToken: Deno.env.get("WHATSAPP_ACCESS_TOKEN") ?? "",
   waPhoneNumberId: Deno.env.get("WHATSAPP_PHONE_NUMBER_ID") ?? "",
