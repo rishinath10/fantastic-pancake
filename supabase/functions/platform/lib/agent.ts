@@ -185,14 +185,25 @@ How to work:
 
 interface ChatTurn { role: "user" | "assistant"; content: string }
 
+// Edge Functions are stopped after ~150s, so every AI call gets a timeout and the whole turn a budget.
+const TURN_BUDGET_MS = 90_000;
+const CALL_TIMEOUT_MS = 40_000;
+function callSignal(started: number): AbortSignal {
+  const left = TURN_BUDGET_MS - (Date.now() - started);
+  if (left <= 2_000) throw new Error("AI turn took too long");
+  return AbortSignal.timeout(Math.min(CALL_TIMEOUT_MS, left));
+}
+
 interface TurnResult { reply: string }
 
 // ---------------------------------------------------------------- Anthropic (Claude)
 async function runAnthropic(system: string, history: ChatTurn[], ctx: Ctx): Promise<TurnResult> {
   const messages: { role: "user" | "assistant"; content: any }[] = history.map((t) => ({ ...t }));
+  const started = Date.now();
   for (let i = 0; i < 6; i++) {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
+      signal: callSignal(started),
       headers: { "x-api-key": env.anthropicKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model: env.aiModel || "claude-haiku-5-5", max_tokens: 1024, system, tools, messages }),
     });
@@ -216,16 +227,34 @@ const geminiTools = [{
   functionDeclarations: tools.map((t) => ({ name: t.name, description: t.description, parametersJsonSchema: t.input_schema })),
 }];
 
+let geminiLowThinking = true;
+
 async function runGemini(system: string, history: ChatTurn[], ctx: Ctx): Promise<TurnResult> {
-  const model = env.aiModel || "gemini-3.6-flash";
+  const model = env.aiModel || "gemini-flash-latest";
+  const started = Date.now();
   const contents: any[] = history.map((t) => ({ role: t.role === "user" ? "user" : "model", parts: [{ text: t.content }] }));
   for (let i = 0; i < 6; i++) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    const t0 = Date.now();
+    const call = (lowThinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
+      signal: callSignal(started),
       headers: { "x-goog-api-key": env.geminiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, tools: geminiTools }),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents,
+        tools: geminiTools,
+        // Low thinking keeps replies quick; models that don't accept it are retried without.
+        ...(lowThinking ? { generationConfig: { thinkingConfig: { thinkingLevel: "low" } } } : {}),
+      }),
     });
-    const data = await res.json();
+    let res = await call(geminiLowThinking);
+    let data = await res.json();
+    if (res.status === 400 && geminiLowThinking && JSON.stringify(data).toLowerCase().includes("thinking")) {
+      geminiLowThinking = false;
+      res = await call(false);
+      data = await res.json();
+    }
+    console.log(`gemini ${model} step ${i + 1}: ${res.status} in ${Date.now() - t0}ms`);
     if (!res.ok) throw new Error(`AI error ${res.status}: ${JSON.stringify(data?.error ?? data)}`);
     const content = data.candidates?.[0]?.content;
     const parts: any[] = content?.parts ?? [];

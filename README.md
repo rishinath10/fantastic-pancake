@@ -28,7 +28,7 @@ A marketplace where guests book homestays from many hosts **inside one WhatsApp 
    | `GEMINI_API_KEY` | the AI assistant | from aistudio.google.com → Get API key |
    | `APP_URL` | payment links | `https://rishinath10.github.io/fantastic-pancake` |
    | `AI_PROVIDER` | optional | `gemini` (default) or `anthropic` (then set `ANTHROPIC_API_KEY`) |
-   | `AI_MODEL` | optional | defaults to `gemini-3.6-flash` (or `claude-haiku-5-5` for Anthropic) |
+   | `AI_MODEL` | optional | defaults to `gemini-flash-latest` (or `claude-haiku-5-5` for Anthropic) |
    | `HOLD_MINUTES` | optional | defaults to `15` |
    | `SUPPORT_PHONE` | optional | shown to guests on refunds, digits only |
    | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | live WhatsApp | from Meta (see below) |
